@@ -1,0 +1,9 @@
+pandas
+PyYAML
+torch
+torchvision
+tqdm
+wandb
+Pillow
+transformers
+timm
