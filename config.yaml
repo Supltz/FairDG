@@ -1,6 +1,6 @@
 celeba:
-  csv_path: "celeba_clean_hair_gender_age.csv"
-  image_root: "/vol/lian/datasets/celeba/img_align_celeba"
+  csv_path: 
+  image_root: 
   num_classes: 3
   batch_size: 512
   learning_rate: 1e-4
@@ -10,7 +10,6 @@ celeba:
   patience: 5
   oversample_alpha: 1.0
   gamma: 0.2
-  use_sensitive_dcor: true
   seed: 42
   stage1:
     batch_size: 256
@@ -22,18 +21,17 @@ celeba:
     min_delta: 0.0004
 
 affectnet:
-  csv_path: "AffectNet_with_age_regroup_and_split.csv"
-  image_root: "/vol/lian/datasets/FairDatasets/AffectNet/dimitrios"
+  csv_path: 
+  image_root: 
   num_classes: 7
   batch_size: 64
   learning_rate: 1e-5
   momentum: 0.9
   weight_decay: 5e-5
-  epochs: 30
+  epochs: 50
   patience: 5
-  oversample_alpha: 0.8
+  oversample_alpha: 0.1
   gamma: 0.1
-  use_sensitive_dcor: true
   seed: 42
   stage1:
     batch_size: 128
@@ -45,7 +43,7 @@ affectnet:
     min_delta: 0.0004
 
 jigsaw:
-  csv_path: "jigsaw_clean.csv"
+  csv_path: 
   num_classes: 3
   batch_size: 128
   learning_rate: 1e-5
@@ -55,7 +53,6 @@ jigsaw:
   patience: 5
   oversample_alpha: 0.94
   gamma: 0.1
-  use_sensitive_dcor: true
   seed: 42
   stage1:
     batch_size: 128

@@ -6,6 +6,6 @@ run_one() {
   python test.py --dataset "${dataset}" >/dev/null 2>&1 &
 }
 
-# run_one "celeba"
+run_one "celeba"
 run_one "affectnet"
-# run_one "jigsaw"
+run_one "jigsaw"

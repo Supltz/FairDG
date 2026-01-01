@@ -167,9 +167,7 @@ def train_and_validate(
     feature_store, hook_handle = (None, None)
     domain_store, domain_handle = (None, None)
     sensitive_store, sensitive_handle = (None, None)
-    use_sensitive_dcor = bool(config.get("use_sensitive_dcor", False))
-    if gamma > 0 or use_sensitive_dcor:
-        feature_store, hook_handle = register_feature_hook(model)
+    feature_store, hook_handle = register_feature_hook(model)
     if gamma > 0:
         if domain_encoder is None:
             raise ValueError("Domain encoder is required when gamma > 0.")
@@ -177,13 +175,12 @@ def train_and_validate(
         domain_encoder.eval()
         for param in domain_encoder.parameters():
             param.requires_grad = False
-    if use_sensitive_dcor:
-        if sensitive_encoder is None:
-            raise ValueError("Sensitive encoder is required when use_sensitive_dcor is true.")
-        sensitive_store, sensitive_handle = register_feature_hook(sensitive_encoder)
-        sensitive_encoder.eval()
-        for param in sensitive_encoder.parameters():
-            param.requires_grad = False
+    if sensitive_encoder is None:
+        raise ValueError("Sensitive encoder is required for stage 2 training.")
+    sensitive_store, sensitive_handle = register_feature_hook(sensitive_encoder)
+    sensitive_encoder.eval()
+    for param in sensitive_encoder.parameters():
+        param.requires_grad = False
 
     for epoch in range(1, config["epochs"] + 1):
         start_time = time.time()
@@ -200,8 +197,7 @@ def train_and_validate(
 
             is_text = isinstance(batch, dict)
             if is_text:  # Jigsaw
-                if gamma > 0 or use_sensitive_dcor:
-                    feature_store.clear()
+                feature_store.clear()
                 input_ids = batch["input_ids"].to(device)
                 attention_mask = batch["attention_mask"].to(device)
                 outputs = model(input_ids, attention_mask, lambda_scalar)
@@ -213,8 +209,7 @@ def train_and_validate(
                 if len(batch) < 2:
                     raise ValueError("Batch does not include labels.")
                 inputs, labels = batch[0], batch[1]
-                if gamma > 0 or use_sensitive_dcor:
-                    feature_store.clear()
+                feature_store.clear()
                 outputs = model(inputs.to(device), lambda_scalar)
                 labels = labels.to(device)
                 sensitive_labels = batch[3].to(device) if len(batch) > 3 else None
@@ -222,51 +217,50 @@ def train_and_validate(
             ce_loss = criterion(outputs, labels)
             dcor_domain = torch.tensor(0.0, device=device)
             dcor_sensitive = torch.tensor(0.0, device=device)
-            if gamma > 0 or use_sensitive_dcor:
-                features = gather_features(feature_store, device, device_ids)
-                if features is None:
-                    raise ValueError("Failed to capture penultimate features.")
-                if gamma > 0:
-                    domain_store.clear()
-                    with torch.no_grad():
-                        if is_text:
-                            domain_encoder(input_ids, attention_mask)
-                        else:
-                            domain_encoder(inputs.to(device))
-                    domain_features = gather_features(domain_store, device, None)
-                    if domain_features is None:
-                        raise ValueError("Failed to capture domain features.")
-                    feat_norm = nn.functional.normalize(features, p=2, dim=1)
-                    domain_norm = nn.functional.normalize(
-                        domain_features.detach(), p=2, dim=1
-                    )
-                    dcor_domain = conditional_distance_correlation(
-                        feat_norm, domain_norm, labels
-                    )
-                if use_sensitive_dcor and lambda_scalar > 0:
-                    if sensitive_labels is None:
-                        raise ValueError("Sensitive labels are required for sensitive dcor.")
-                    sensitive_store.clear()
-                    with torch.no_grad():
-                        if is_text:
-                            sensitive_encoder(input_ids, attention_mask)
-                        else:
-                            sensitive_encoder(inputs.to(device))
-                    sensitive_features = gather_features(
-                        sensitive_store, device, None
-                    )
-                    if sensitive_features is None:
-                        raise ValueError("Failed to capture sensitive features.")
-                    feat_norm = nn.functional.normalize(features, p=2, dim=1)
-                    sensitive_norm = nn.functional.normalize(
-                        sensitive_features.detach(), p=2, dim=1
-                    )
-                    dcor_sensitive = conditional_distance_correlation_joint(
-                        feat_norm,
-                        sensitive_norm,
-                        labels,
-                        sensitive_labels
-                    )
+            features = gather_features(feature_store, device, device_ids)
+            if features is None:
+                raise ValueError("Failed to capture penultimate features.")
+            if gamma > 0:
+                domain_store.clear()
+                with torch.no_grad():
+                    if is_text:
+                        domain_encoder(input_ids, attention_mask)
+                    else:
+                        domain_encoder(inputs.to(device))
+                domain_features = gather_features(domain_store, device, None)
+                if domain_features is None:
+                    raise ValueError("Failed to capture domain features.")
+                feat_norm = nn.functional.normalize(features, p=2, dim=1)
+                domain_norm = nn.functional.normalize(
+                    domain_features.detach(), p=2, dim=1
+                )
+                dcor_domain = conditional_distance_correlation(
+                    feat_norm, domain_norm, labels
+                )
+            if lambda_scalar > 0:
+                if sensitive_labels is None:
+                    raise ValueError("Sensitive labels are required for sensitive dcor.")
+                sensitive_store.clear()
+                with torch.no_grad():
+                    if is_text:
+                        sensitive_encoder(input_ids, attention_mask)
+                    else:
+                        sensitive_encoder(inputs.to(device))
+                sensitive_features = gather_features(
+                    sensitive_store, device, None
+                )
+                if sensitive_features is None:
+                    raise ValueError("Failed to capture sensitive features.")
+                feat_norm = nn.functional.normalize(features, p=2, dim=1)
+                sensitive_norm = nn.functional.normalize(
+                    sensitive_features.detach(), p=2, dim=1
+                )
+                dcor_sensitive = conditional_distance_correlation_joint(
+                    feat_norm,
+                    sensitive_norm,
+                    labels,
+                    sensitive_labels
+                )
             loss = (1.0 - lambda_val) * ce_loss + gamma * dcor_domain + lambda_val * dcor_sensitive
             loss.backward()
             optimizer.step()
@@ -324,6 +318,8 @@ def train_and_validate(
         print(
             f"[{dataset_name.upper()} | Epoch {epoch}] "
             f"Train Loss: {train_loss:.4f} | "
+            f"Dcor Domain: {train_dcor_domain:.4f} | "
+            f"Dcor Sensitive: {train_dcor_sensitive:.4f} | "
             f"Val Loss: {val_loss:.4f}, "
             f"Accuracy: {overall_acc:.4f}"
         )
@@ -537,19 +533,17 @@ def main(dataset_name):
         )
     domain_encoder = None
     sensitive_encoder = None
-    use_sensitive_dcor = bool(config.get("use_sensitive_dcor", False))
     if gamma > 0:
         if not os.path.exists(domain_ckpt):
             raise FileNotFoundError(f"Domain encoder not found: {domain_ckpt}")
         domain_encoder = build_encoder(dataset_name, num_domains).to(device)
         load_checkpoint(domain_encoder, domain_ckpt, device)
-    if use_sensitive_dcor:
-        if not os.path.exists(sensitive_ckpt):
-            raise FileNotFoundError(
-                f"Sensitive encoder not found: {sensitive_ckpt}"
-            )
-        sensitive_encoder = build_encoder(dataset_name, num_sensitive).to(device)
-        load_checkpoint(sensitive_encoder, sensitive_ckpt, device)
+    if not os.path.exists(sensitive_ckpt):
+        raise FileNotFoundError(
+            f"Sensitive encoder not found: {sensitive_ckpt}"
+        )
+    sensitive_encoder = build_encoder(dataset_name, num_sensitive).to(device)
+    load_checkpoint(sensitive_encoder, sensitive_ckpt, device)
 
     optimizer = torch.optim.SGD(
         model.parameters(),
