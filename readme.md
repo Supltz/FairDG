@@ -4,7 +4,7 @@ This repository is the official implementation of the AAAI oral presentation pap
 
 "Fair Domain Generalization: An Information-Theoretic View"
 
-ArXiv: https://arxiv.org/abs/XXXX.XXXX (replace with the official arXiv link)
+ArXiv: [https://arxiv.org/abs/XXXX.XXXX (replace with the official arXiv link)](https://arxiv.org/pdf/2507.05823)
 
 Please refer to the arXiv paper for full details, theory, and experimental setup.
 
