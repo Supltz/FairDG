@@ -65,10 +65,10 @@ python test.py --dataset [dataset_name]
 Please cite our work if you use this code:
 
 ```bibtex
-@inproceedings{fairdg2024,
-  title={Fair Domain Generalization: An Information-Theoretic View},
-  author={Author1 and Author2 and Author3},
-  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
-  year={2024}
+@article{lian2025fair,
+  title={Fair domain generalization: An information-theoretic view},
+  author={Lian, Tangzheng and Hu, Guanyu and Kollias, Dimitrios and Yang, Xinyu and Celiktutan, Oya},
+  journal={arXiv preprint arXiv:2507.05823},
+  year={2025}
 }
 ```
