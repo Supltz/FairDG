@@ -12,12 +12,6 @@
 
 </div>
 
-This repository is the official implementation of the AAAI 2026 oral presentation paper
-[**"Fair Domain Generalization: An Information-Theoretic View"**](https://ojs.aaai.org/index.php/AAAI/article/view/39508).
-
-Please refer to the [AAAI paper](https://ojs.aaai.org/index.php/AAAI/article/view/39508) or the
-[arXiv PDF](https://arxiv.org/pdf/2507.05823) for full details, theory, and experimental setup.
-
 ## Setup
 
 1. Install dependencies:
@@ -86,9 +80,3 @@ Please cite our work if you use this code:
   doi={10.1609/aaai.v40i28.39508}
 }
 ```
-
-## License
-
-This project is licensed under the
-[Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/)
-(CC BY 4.0). See [LICENSE](LICENSE) for details.
