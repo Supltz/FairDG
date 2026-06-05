@@ -1,12 +1,22 @@
-# Fair Domain Generalization: An Information-Theoretic View
+<div align="center">
 
-This repository is the official implementation of the AAAI oral presentation paper:
+# Fair Domain Generalization:<br>An Information-Theoretic View
 
-"Fair Domain Generalization: An Information-Theoretic View"
+**AAAI 2026 Oral | Tangzheng Lian, Guanyu Hu, Dimitrios Kollias, Xinyu Yang, Oya Celiktutan**
 
-ArXiv: [https://arxiv.org/pdf/2507.05823](https://arxiv.org/pdf/2507.05823)
+[![arXiv](https://img.shields.io/badge/arXiv-2507.05823-b31b1b.svg)](https://arxiv.org/pdf/2507.05823)
+[![Paper](https://img.shields.io/badge/Paper-AAAI-555555.svg)](https://ojs.aaai.org/index.php/AAAI/article/view/39508)
+[![License](https://img.shields.io/badge/License-CC--BY--4.0-777777.svg)](https://creativecommons.org/licenses/by/4.0/)
+[![Python](https://img.shields.io/badge/Python-3.11.3-3776ab.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0.1-ee4c2c.svg)](https://pytorch.org/)
 
-Please refer to the arXiv paper for full details, theory, and experimental setup.
+</div>
+
+This repository is the official implementation of the AAAI 2026 oral presentation paper
+[**"Fair Domain Generalization: An Information-Theoretic View"**](https://ojs.aaai.org/index.php/AAAI/article/view/39508).
+
+Please refer to the [AAAI paper](https://ojs.aaai.org/index.php/AAAI/article/view/39508) or the
+[arXiv PDF](https://arxiv.org/pdf/2507.05823) for full details, theory, and experimental setup.
 
 ## Setup
 
@@ -65,13 +75,20 @@ python test.py --dataset [dataset_name]
 Please cite our work if you use this code:
 
 ```bibtex
-@inproceedings{lian2026fair,
-  title={Fair domain generalization: An information-theoretic view},
+@inproceedings{lian2026fairdg,
+  title={Fair Domain Generalization: An Information-Theoretic View},
   author={Lian, Tangzheng and Hu, Guanyu and Kollias, Dimitrios and Yang, Xinyu and Celiktutan, Oya},
   booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
   volume={40},
   number={28},
   pages={23382--23390},
-  year={2026}
+  year={2026},
+  doi={10.1609/aaai.v40i28.39508}
 }
 ```
+
+## License
+
+This project is licensed under the
+[Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/)
+(CC BY 4.0). See [LICENSE](LICENSE) for details.
